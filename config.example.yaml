@@ -1,0 +1,98 @@
+# cert-watch Example Configuration
+
+# Alert thresholds (days until expiration)
+thresholds:
+  warning: 30    # Yellow alert
+  danger: 14     # Magenta alert
+  critical: 7    # Red alert
+
+# Concurrency and timeouts
+concurrency: 5
+timeout: 10
+
+# Database path for history storage
+db_path: cert_watch.db
+
+# Domain list (can also be loaded from CSV)
+domains:
+  # Simple format: "host:port"
+  - example.com
+
+  # Full format with options
+  - host: google.com
+    port: 443
+    group: production
+    tags: ["web", "search"]
+    # Per-domain custom thresholds (optional)
+    thresholds:
+      warning: 45
+      danger: 21
+      critical: 10
+
+  - host: internal-service.local
+    port: 8443
+    group: internal
+    tags: ["api", "backend"]
+
+# Load additional domains from CSV files
+domain_files:
+  - path: domains.example.csv
+    group: production
+    tags: ["csv-imported"]
+
+# Notification channels
+notifiers:
+  # Email notifications via SMTP
+  - type: email
+    name: ops-email
+    enabled: true
+    min_severity: warning
+    # Optionally silence until a specific date
+    # silence_until: "2026-06-15T00:00:00"
+    # Filter by domains, groups, or tags (optional)
+    # domains: ["example.com"]
+    # groups: ["production"]
+    # tags: ["web"]
+    config:
+      smtp_host: smtp.example.com
+      smtp_port: 587
+      username: alerts@example.com
+      password: "your-smtp-password"
+      from_addr: alerts@example.com
+      to_addrs:
+        - ops-team@example.com
+        - admin@example.com
+      use_tls: true
+
+  # Slack notifications via webhook
+  - type: slack
+    name: slack-alerts
+    enabled: true
+    min_severity: error
+    config:
+      webhook_url: "https://hooks.slack.com/services/XXX/YYY/ZZZ"
+      username: cert-watch
+      icon_emoji: ":lock:"
+      channel: "#alerts"
+
+  # Generic webhook (e.g., for PagerDuty, custom APIs)
+  - type: webhook
+    name: pagerduty
+    enabled: true
+    min_severity: critical
+    config:
+      url: "https://events.pagerduty.com/v2/enqueue"
+      method: POST
+      headers:
+        Content-Type: "application/json"
+      # Custom payload template with placeholders
+      template:
+        routing_key: "your-integration-key"
+        event_action: "trigger"
+        payload:
+          summary: "{{subject}}"
+          severity: "{{severity}}"
+          source: "cert-watch"
+          custom_details:
+            message: "{{message}}"
+            timestamp: "{{timestamp}}"

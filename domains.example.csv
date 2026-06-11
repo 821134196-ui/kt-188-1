@@ -1,0 +1,6 @@
+host,port,group,tags
+github.com,443,production,code,devops
+npmjs.com,443,production,registry,node
+pypi.org,443,production,registry,python
+docker.io,443,production,registry,container
+test.example.com,8443,testing,internal
